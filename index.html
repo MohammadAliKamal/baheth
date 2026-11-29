@@ -660,6 +660,8 @@
         <button type="button" onclick="grantPerm('camera')" aria-label="تفعيل الكاميرا" class="py-1.5 px-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-xs text-emerald-300 transition shrink-0">تفعيل</button>
       </div>
     </div>
+
+    <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 37" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span>37</span></p>
   </section>
 
   <nav class="glass border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
@@ -739,7 +741,8 @@
   </div>
 
   <script>
-    const APP_BUILD = 'baheth-ios-v36';
+    const APP_VERSION = '37';
+    const APP_BUILD = 'baheth-ios-v' + APP_VERSION;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     // v36 self-heal: if the page is newer than the SW cache (stuck old service worker),
     // wipe SW caches, unregister and reload once so the current version actually loads.
