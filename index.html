@@ -245,11 +245,10 @@
     for (var i = 0; i < l.length; i++) {
       var c = String(l[i] || '').toLowerCase();
       if (c.indexOf('ar') === 0) return 'ar';
-      if (c.indexOf('en') === 0) return 'en';
     }
-    return 'ar';
+    return (l[0] && String(l[0]).toLowerCase().indexOf('en') !== 0) ? 'ar' : 'en';
   }
-  function pref() { var v = null; try { v = localStorage.getItem(LS); } catch (e) {} return (v === 'ar' || v === 'en') ? v : 'auto'; }
+  function pref() { var v = null; try { v = localStorage.getItem(LS); } catch (e) {} return (v === 'ar' || v === 'en' || v === 'auto') ? v : 'ar'; }
   function resolve(p) { return p === 'auto' ? detect() : p; }
   function setDoc(l) {
     var h = document.documentElement;
@@ -290,7 +289,7 @@
   }
   window.__setUiLang = function (p) {
     if (p !== 'ar' && p !== 'en') p = 'auto';
-    try { if (p === 'auto') localStorage.removeItem(LS); else localStorage.setItem(LS, p); } catch (e) {}
+    try { localStorage.setItem(LS, p); } catch (e) {}
     apply(p, true);
   };
   // dialogs
@@ -477,18 +476,25 @@
   </section>
 
   <section id="tab-settings" class="flex-1 hidden overflow-y-auto smooth-scroll px-4 py-3 space-y-3.5" aria-label="الإعدادات">
-    <h2 class="font-bold text-base text-white">⚙️ مفاتيح الذكاء الاصطناعي والإعدادات</h2>
+    <h2 id="settingsTitle" tabindex="-1" class="font-bold text-base text-white">⚙️ الإعدادات</h2>
 
-    <div data-i18n-skip="lang" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-1">
-      <label for="uiLangSelect" class="text-[11px] font-bold text-emerald-400">🌐 اللغة / Language</label>
-      <select id="uiLangSelect" aria-label="اللغة / Language" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-        <option value="auto">تلقائي حسب لغة الجهاز / Auto (device language)</option>
-        <option value="ar">العربية (Arabic)</option>
-        <option value="en">English (الإنجليزية)</option>
-      </select>
+<div id="settingsMenu" class="space-y-2.5">
+      <button type="button" onclick="openSettingsPanel('keys')" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span>🔑 مفاتيح</span><span aria-hidden="true">‹</span></button>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5"><button type="button" role="switch" id="swb-autoSpeakToggle" data-cb="autoSpeakToggle" onclick="toggleSwitchBtn('autoSpeakToggle')" aria-checked="true" aria-label="نطق الإجابة تلقائياً" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span><span class="block text-sm">نطق الإجابة تلقائياً</span><span class="block text-[10px] text-slate-400 font-normal">قراءة الإجابة صوتياً عند السؤال بالميكروفون</span></span><span class="swstate text-xs text-emerald-300 shrink-0 ms-2">مفعّل</span></button></div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5"><button type="button" role="switch" id="swb-strictModeToggle" data-cb="strictModeToggle" onclick="toggleSwitchBtn('strictModeToggle')" aria-checked="true" aria-label="الالتزام الصارم بالمصادر" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span><span class="block text-sm">الالتزام الصارم بالمصادر</span><span class="block text-[10px] text-slate-400 font-normal">عدم الإجابة من خارج المصادر المفعلة</span></span><span class="swstate text-xs text-emerald-300 shrink-0 ms-2">مفعّل</span></button></div>
+
+      <button type="button" onclick="openSettingsPanel('sounds')" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span>🔔 الأصوات</span><span aria-hidden="true">‹</span></button>
+      <button type="button" onclick="openSettingsPanel('reader')" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span>🗣️ صوت القارئ</span><span aria-hidden="true">‹</span></button>
+      <button type="button" onclick="openSettingsPanel('lang')" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span>🌐 لغة التطبيق</span><span aria-hidden="true">‹</span></button>
+      <button type="button" onclick="openSettingsPanel('contact')" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span>💬 التواصل</span><span aria-hidden="true">‹</span></button>
+      <button type="button" id="saveSettingsBtn" onclick="saveAllSettings()" class="w-full py-3 rounded-xl bg-emerald-600 active:bg-emerald-500 font-bold text-sm text-white transition">💾 حفظ الإعدادات</button>
     </div>
-
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+    <input type="checkbox" id="autoSpeakToggle" checked onchange="saveToggles()" hidden /><input type="checkbox" id="strictModeToggle" checked onchange="saveToggles()" hidden />
+<div id="sp-keys" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-keys">
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+      <h3 id="sph-keys" tabindex="-1" class="font-bold text-base text-white">🔑 مفاتيح</h3>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
       <p class="text-xs text-slate-300 leading-relaxed">
         أدخل مفتاح API للمحرك الذي تفضله. تقدر تضيف أكثر من مفتاح للمحرك الواحد (كل مفتاح بسطر)، وينتقل التطبيق بينها تلقائياً إذا خلصت حصة مفتاح. المفاتيح تُحفظ محلياً على جهازك فقط:
       </p>
@@ -542,41 +548,19 @@
       </button>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 divide-y divide-slate-800">
-      <div class="flex items-center justify-between pt-1">
-        <div>
-          <p class="text-xs font-bold text-white">نطق الإجابة تلقائياً</p>
-          <p class="text-[10px] text-slate-400">قراءة الإجابة صوتياً عند السؤال بالميكروفون</p>
-        </div>
-        <input type="checkbox" id="autoSpeakToggle" checked onchange="saveToggles()" class="w-5 h-5 accent-emerald-500" />
-      </div>
-
-      <div class="flex items-center justify-between pt-2.5">
-        <div>
-          <p class="text-xs font-bold text-white">الالتزام الصارم بالمصادر فقط</p>
-          <p class="text-[10px] text-slate-400">عدم الإجابة من خارج المصادر المفعلة</p>
-        </div>
-        <input type="checkbox" id="strictModeToggle" checked onchange="saveToggles()" class="w-5 h-5 accent-emerald-500" />
-      </div>
-
-      <div class="flex items-center justify-between pt-2.5">
-        <div>
-          <p class="text-xs font-bold text-white">أصوات الإرسال والاستقبال</p>
-          <p class="text-[10px] text-slate-400">نغمة قصيرة عند إرسال سؤال وعند وصول الإجابة</p>
-        </div>
-        <input type="checkbox" id="chatSoundsToggle" checked onchange="saveToggles()" class="w-5 h-5 accent-emerald-500" />
-      </div>
-
-      <div class="flex items-center justify-between pt-2.5">
-        <div>
-          <p class="text-xs font-bold text-white">أصوات التحميل واستخراج النص والترجمة</p>
-          <p class="text-[10px] text-slate-400">نغمة مختلفة عند بدء وانتهاء كل عملية، وعند تعذرها</p>
-        </div>
-        <input type="checkbox" id="eventSoundsToggle" checked onchange="saveToggles()" class="w-5 h-5 accent-emerald-500" />
-      </div>
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
+<div id="sp-sounds" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-sounds">
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+      <h3 id="sph-sounds" tabindex="-1" class="font-bold text-base text-white">🔔 الأصوات</h3>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+      <div><button type="button" role="switch" id="swb-chatSoundsToggle" data-cb="chatSoundsToggle" onclick="toggleSwitchBtn('chatSoundsToggle')" aria-checked="true" aria-label="أصوات الإرسال والاستقبال" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span><span class="block text-sm">أصوات الإرسال والاستقبال</span><span class="block text-[10px] text-slate-400 font-normal">نغمة قصيرة عند إرسال سؤال وعند وصول الإجابة</span></span><span class="swstate text-xs text-emerald-300 shrink-0 ms-2">مفعّل</span></button></div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+      <div><button type="button" role="switch" id="swb-eventSoundsToggle" data-cb="eventSoundsToggle" onclick="toggleSwitchBtn('eventSoundsToggle')" aria-checked="true" aria-label="أصوات التحميل واستخراج النص والترجمة" class="w-full py-3 rounded-xl bg-slate-800 border border-slate-600 active:bg-slate-700 font-bold text-sm text-white transition text-start px-4 flex items-center justify-between"><span><span class="block text-sm">أصوات التحميل واستخراج النص والترجمة</span><span class="block text-[10px] text-slate-400 font-normal">نغمة مختلفة عند بدء وانتهاء كل عملية، وعند تعذرها</span></span><span class="swstate text-xs text-emerald-300 shrink-0 ms-2">مفعّل</span></button></div>
+
+    </div>
+    <input type="checkbox" id="chatSoundsToggle" checked onchange="saveToggles()" hidden /><input type="checkbox" id="eventSoundsToggle" checked onchange="saveToggles()" hidden />
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
       <p class="text-xs font-bold text-white">اختيار المؤثرات الصوتية</p>
       <div class="space-y-1">
         <label for="sfxSend" class="text-[11px] font-bold text-slate-300">صوت إرسال السؤال</label>
@@ -602,7 +586,13 @@
       </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+    
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+    </div>
+<div id="sp-reader" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-reader">
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+      <h3 id="sph-reader" tabindex="-1" class="font-bold text-base text-white">🗣️ صوت القارئ</h3>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
       <p class="text-xs font-bold text-white">صوت قراءة الإجابات</p>
       <div class="space-y-1">
         <label for="ttsEngineSelect" class="text-[11px] font-bold text-slate-300">مصدر الصوت</label>
@@ -644,7 +634,34 @@
       </div>
     </div>
 
-    <div id="permsCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+    
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+    </div>
+<div id="sp-lang" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-lang">
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+      <h3 id="sph-lang" tabindex="-1" class="font-bold text-base text-white">🌐 لغة التطبيق</h3>
+      <div data-i18n-skip="lang" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+      <label for="uiLangSelect" class="text-[11px] font-bold text-emerald-400">🌐 اللغة / Language</label>
+      <select id="uiLangSelect" aria-label="اللغة / Language" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        <option value="auto">تلقائي حسب لغة الجهاز / Auto (device language)</option>
+        <option value="ar">العربية (Arabic)</option>
+        <option value="en">English (الإنجليزية)</option>
+      </select>
+    </div>
+
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+    </div>
+<div id="sp-contact" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-contact">
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+      <h3 id="sph-contact" tabindex="-1" class="font-bold text-base text-white">💬 التواصل</h3>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5" data-i18n-skip="contact">
+      <p class="text-xs text-slate-300 leading-relaxed">للتواصل مع صاحب التطبيق:</p>
+      <a id="contactTelegram" href="https://t.me/TELEGRAM_USERNAME" target="_blank" rel="noopener" aria-label="تلجرام، يوزر @TELEGRAM_USERNAME" class="block w-full py-3 rounded-xl bg-slate-800 border border-slate-600 font-bold text-sm text-sky-300 text-center">✈️ تلجرام: <span dir="ltr">@TELEGRAM_USERNAME</span></a>
+    </div>
+
+      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
+    </div>
+<div id="permsCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
       <h3 class="text-[11px] font-bold text-emerald-400">🔐 أذونات التطبيق</h3>
       <p class="text-[10px] text-slate-400 leading-relaxed">أذونات تطبيق أندرويد. فعّلها حتى تصلك التنبيهات ويشتغل الإملاء الصوتي والتصوير من داخل التطبيق. إذا رفضت إذناً سابقاً، يفتح الزر إعدادات الجهاز لتفعيله.</p>
       <div class="flex items-center justify-between gap-2">
@@ -661,7 +678,7 @@
       </div>
     </div>
 
-    <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 37" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span>37</span></p>
+    <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 38" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span id="appVersionLabel">38</span></p>
   </section>
 
   <nav class="glass border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
@@ -741,7 +758,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '37';
+    const APP_VERSION = '38';
     const APP_BUILD = 'baheth-ios-v' + APP_VERSION;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     // v36 self-heal: if the page is newer than the SW cache (stuck old service worker),
@@ -1196,6 +1213,44 @@
       localStorage.setItem('baheth_event_sounds', document.getElementById('eventSoundsToggle').checked);
     }
 
+    function syncSwitchBtns() {
+      document.querySelectorAll('[data-cb]').forEach(b => {
+        const c = document.getElementById(b.dataset.cb); if (!c) return;
+        b.setAttribute('aria-checked', c.checked ? 'true' : 'false');
+        const st = b.querySelector('.swstate'); if (st) { st.textContent = c.checked ? 'مفعّل' : 'متوقف'; st.className = 'swstate text-xs shrink-0 ms-2 ' + (c.checked ? 'text-emerald-300' : 'text-slate-400'); }
+      });
+    }
+    function toggleSwitchBtn(id) {
+      const c = document.getElementById(id); if (!c) return;
+      c.checked = !c.checked; try { saveToggles(); } catch (_) {}
+      syncSwitchBtns();
+      const b = document.getElementById('swb-' + id);
+      const nm = b ? b.getAttribute('aria-label') : '';
+      if (window.a11yAnnounce) window.a11yAnnounce(nm + ': ' + (c.checked ? 'مفعّل' : 'متوقف'));
+    }
+    function openSettingsPanel(id) {
+      document.getElementById('settingsMenu').classList.add('hidden');
+      document.getElementById('settingsTitle').classList.add('hidden');
+      document.querySelectorAll('[data-spanel]').forEach(p => p.classList.add('hidden'));
+      const p = document.getElementById('sp-' + id); p.classList.remove('hidden');
+      const sec = document.getElementById('tab-settings'); sec.scrollTop = 0;
+      syncSwitchBtns();
+      const h = document.getElementById('sph-' + id); if (h) setTimeout(() => h.focus(), 50);
+      window.__spOpen = id;
+    }
+    function closeSettingsPanel() {
+      const id = window.__spOpen;
+      document.querySelectorAll('[data-spanel]').forEach(p => p.classList.add('hidden'));
+      document.getElementById('settingsMenu').classList.remove('hidden');
+      const t = document.getElementById('settingsTitle'); t.classList.remove('hidden');
+      const sec = document.getElementById('tab-settings'); sec.scrollTop = 0;
+      window.__spOpen = null;
+      syncSwitchBtns();
+      setTimeout(() => t.focus(), 50);
+    }
+    setTimeout(syncSwitchBtns, 300);
+    try { document.getElementById('appVersionLabel').textContent = APP_VERSION; } catch (_) {}
+
     function switchTab(tabName) {
       ['chat', 'files', 'settings'].forEach(t => {
         const sec = document.getElementById('tab-' + t);
@@ -1207,6 +1262,7 @@
       active.classList.remove('hidden');
       if (tabName !== 'settings') active.classList.add('flex');
       document.getElementById('nav-' + tabName).classList.add('active');
+      if (tabName === 'settings') { try { syncSwitchBtns(); } catch (_) {} }
     }
 
     function setSourceSubTab(type) {
@@ -2138,8 +2194,11 @@
       acquireImportWakeLock();
       let ok = true;
       try {
-        for (let i = tsrc.trChunks.length; i < plan.length; i++) {
-          if (await ctlGate(job)) return;
+        const startIdx = tsrc.trChunks.length;
+        const TR_PAR = 3;
+        const results = new Array(plan.length).fill(undefined);
+        let nextIdx = startIdx, failed = null, flushed = startIdx;
+        const runOne = async (i) => {
           const c = plan[i];
           let prompt, images = [];
           if (c.k === 't') {
@@ -2151,20 +2210,36 @@
           }
           let text = null, lastErr = null;
           for (let attempt = 0; attempt < 3 && text === null; attempt++) {
+            if (job.cancel || failed) return;
             try { const r = await callAIWithFallback(engine, prompt, images, 'translate'); text = r.text; }
-            catch (e) { lastErr = e; if (stopErr(e)) break; await new Promise(r => setTimeout(r, 1500)); }
+            catch (e) { lastErr = e; if (stopErr(e)) break; await new Promise(r => setTimeout(r, 1000)); }
           }
-          if (job.cancel) return;
-          if (text === null) {
-            ok = false;
-            tsrc.trError = stopErr(lastErr) ? 'انتهت الحصة، اضغط ▶ لاحقاً للمتابعة' : ((lastErr && lastErr.message) || 'فشل الاتصال') + ' (اضغط ▶ للمتابعة)';
-            await dbPut(tsrc);
-            notify('⏸ توقفت الترجمة', tsrc.trChunks.length + '/' + plan.length + ' جزء. ' + tsrc.trError);
-            return;
+          if (text === null) { if (!failed) failed = lastErr || new Error('فشل الاتصال'); return; }
+          results[i] = text;
+        };
+        const flush = async () => {
+          while (flushed < plan.length && results[flushed] !== undefined) {
+            tsrc.trChunks.push(results[flushed]); results[flushed] = null; flushed++;
+            await dbPut(tsrc); renderSources();
           }
-          tsrc.trChunks.push(text);
+        };
+        const worker = async () => {
+          while (!job.cancel && !failed) {
+            if (await ctlGate(job)) return;
+            const i = nextIdx++; if (i >= plan.length) return;
+            await runOne(i);
+            await flush();
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(TR_PAR, plan.length - startIdx) }, worker));
+        await flush();
+        if (job.cancel) return;
+        if (failed || flushed < plan.length) {
+          ok = false;
+          tsrc.trError = stopErr(failed) ? 'انتهت الحصة، اضغط ▶ لاحقاً للمتابعة' : ((failed && failed.message) || 'فشل الاتصال') + ' (اضغط ▶ للمتابعة)';
           await dbPut(tsrc);
-          renderSources();
+          notify('⏸ توقفت الترجمة', tsrc.trChunks.length + '/' + plan.length + ' جزء. ' + tsrc.trError);
+          return;
         }
         if (job.cancel) return;
         const full = tsrc.trChunks.join('\n\n');
@@ -2697,13 +2772,15 @@
       const t0 = Date.now(); let curTxt = 'يبدأ...';
       aiStatusCb = t => { curTxt = t; setJobStatus(id, t + ' (0 ث)'); };
       const tick = setInterval(() => { const el = document.getElementById('jst-' + id); const sec = Math.round((Date.now() - (liveJobs[id] && liveJobs[id].statusAt || t0)) / 1000); const txt = curTxt + ' (' + sec + ' ث)'; if (el) el.textContent = txt; const st = document.getElementById('importStatusText'); if (st && !useOffline) st.textContent = 'OCR: ' + txt; }, 2000);
+      const preOcr = {};
+      const startOcrGroup = (gg) => preOcr[gg] || (preOcr[gg] = (() => { const grp = todo.slice(gg, gg + groupSize); const pr = raceCancel(octl, withTimeout(withQuotaRetry(() => runOcrOnPages(grp.map(p => p.image), prefEngine('ocr'))), 420000, 'انتهت مهلة هذه الدفعة (7 دقائق) فتم تخطيها')); pr.catch(() => {}); return pr; })());
       for (let g = 0; g < todo.length && !stopped; g += groupSize) {
         if (await ctlGate(octl)) { stopped = true; break; }
         const group = todo.slice(g, g + groupSize);
         showProgress('استخراج النص OCR: ' + src.title + ' (' + Math.min(g + groupSize, todo.length) + '/' + todo.length + ')' + (useOffline ? ' - OCR مدمج' : ' - عبر ' + (ENGINE_NAMES[prefEngine('ocr')] || '')), Math.round(g / todo.length * 100));
         if (!useOffline) {
           try {
-            const parts = await raceCancel(octl, withTimeout(withQuotaRetry(() => runOcrOnPages(group.map(p => p.image), prefEngine('ocr'))), 420000, 'انتهت مهلة هذه الدفعة (7 دقائق) فتم تخطيها'));
+            const curP = startOcrGroup(g); if (g + groupSize < todo.length) startOcrGroup(g + groupSize); const parts = await curP;
             if (parts.length === group.length) group.forEach((p, i) => { p.text = parts[i] || ''; if (p.text) delete p.ocrLow; });
             else for (const p of group) { try { p.text = await raceCancel(octl, withTimeout(runOcrOnImage(p.image, prefEngine('ocr')), 180000, 'انتهت مهلة الصفحة ' + p.pageNum)); delete p.ocrLow; } catch (e2) { lastErr = (e2 && e2.message) || String(e2); if (stopErr(e2)) { useOffline = true; break; } } }
             fails = 0;
@@ -3369,7 +3446,7 @@
       azureStopSpeak();
       azureCancelled = false;
       const myRun = azureRunId;
-      const chunks = chunkArabic(text, 450);
+      const chunks = chunkArabic(text, 260);
       if (!chunks.length) return;
       const rate = parseFloat(localStorage.getItem('baheth_tts_rate') || '1');
       const vol = parseFloat(localStorage.getItem('baheth_tts_volume') || '1');
@@ -3384,6 +3461,7 @@
       try {
         let nextP = fetchChunk(0);
         nextP.catch(() => {});
+        if (chunks.length > 1) fetchChunk(1).catch(() => {});
         for (let i = 0; i < chunks.length; i++) {
           if (azureCancelled || myRun !== azureRunId) break;
           let url;
@@ -3391,6 +3469,7 @@
           catch (e) { if (myRun === azureRunId) alert('❌ ' + (e && e.message ? e.message : 'تعذر جلب الصوت من جوجل.')); break; }
           urls.push(url);
           if (azureCancelled || myRun !== azureRunId) break;
+          if (i + 2 < chunks.length) fetchChunk(i + 2).catch(() => {});
           if (i + 1 < chunks.length) { nextP = fetchChunk(i + 1); nextP.catch(() => {}); }
           await new Promise((resolve) => {
             if (!azureAudio) azureAudio = new Audio();
