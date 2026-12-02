@@ -50,6 +50,7 @@
     button:not(.skip-link) { cursor: pointer; min-height: 44px; min-width: 44px; }
     select { min-height: 44px; cursor: pointer; }
     input[type=text], input[type=url], textarea { min-height: 44px; font-size: 16px !important; border-color: #475569 !important; }
+    #userInput { min-height: 26px; line-height: 1.4; }
     input[type=checkbox] { width: 24px !important; height: 24px !important; min-width: 24px; flex-shrink: 0; cursor: pointer; }
     input[type=range] { min-height: 44px; }
     .text-\[9px\] { font-size: 11px !important; }
@@ -804,7 +805,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '44';
+    const APP_VERSION = '45';
     const APP_BUILD = 'baheth-ios-v' + APP_VERSION;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     // v36 self-heal: if the page is newer than the SW cache (stuck old service worker),
