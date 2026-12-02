@@ -387,8 +387,8 @@
 
         <button type="button" class="skip-link" onclick="a11yGoto('last')">انتقل إلى آخر إجابة</button>
 
-        <div class="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-3 py-2 flex items-center min-h-[44px]">
-          <textarea id="userInput" aria-label="اكتب سؤالك هنا" rows="1" placeholder="اكتب سؤالك هنا..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none resize-none max-h-24 leading-relaxed" oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+        <div class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1 flex items-center min-h-[36px] self-center cursor-text" onclick="document.getElementById('userInput').focus()">
+          <textarea id="userInput" aria-label="اكتب سؤالك هنا" rows="1" placeholder="اكتب سؤالك هنا..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none resize-none max-h-24 leading-snug" oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
         </div>
 
         <button type="button" onclick="sendMessage()" id="sendBtn" aria-label="إرسال السؤال" class="w-11 h-11 rounded-2xl bg-emerald-600 active:bg-emerald-500 text-white flex items-center justify-center font-bold shrink-0 active:scale-90 transition">
@@ -804,7 +804,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '43';
+    const APP_VERSION = '44';
     const APP_BUILD = 'baheth-ios-v' + APP_VERSION;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     // v36 self-heal: if the page is newer than the SW cache (stuck old service worker),
@@ -1931,7 +1931,7 @@
       showProgress('جاري جلب محتوى المقالة من الرابط...', 35);
       try {
         const readerUrl = 'https://r.jina.ai/' + encodeURI(url);
-        const res = await fetch(readerUrl);
+        const res = await fetchT(readerUrl);
         if (!res.ok) throw new Error('فشل جلب الرابط');
         const markdownText = await res.text();
         if (!markdownText || markdownText.length < 40) throw new Error('المحتوى فارغ');
@@ -1964,13 +1964,13 @@
       try {
         let videoTitle = 'فيديو YouTube';
         try {
-          const oembed = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent(url) + '&format=json').then(r => r.json());
+          const oembed = await fetchT('https://www.youtube.com/oembed?url=' + encodeURIComponent(url) + '&format=json').then(r => r.json());
           if (oembed && oembed.title) videoTitle = oembed.title;
         } catch (_) {}
 
         let transcriptContent = '';
         try {
-          const readerRes = await fetch('https://r.jina.ai/' + encodeURI(url));
+          const readerRes = await fetchT('https://r.jina.ai/' + encodeURI(url));
           if (readerRes.ok) transcriptContent = await readerRes.text();
         } catch (_) {}
         if (!transcriptContent || transcriptContent.trim().length < 40) {
@@ -3263,7 +3263,7 @@
       const url = 'https://' + cfg.region + '.tts.speech.microsoft.com/cognitiveservices/v1';
       let res;
       try {
-        res = await fetch(url, { method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': cfg.key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3' }, body: ssml });
+        res = await fetchT(url, { method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': cfg.key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3' }, body: ssml });
       } catch (e) {
         throw new Error('تعذر الاتصال بخدمة مايكروسوفت الصوتية. تأكد من اتصال الإنترنت.');
       }
@@ -3404,7 +3404,7 @@
       const tm = setTimeout(() => ctl.abort(), 70000);
       let res;
       try {
-        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        res = await fetchT('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
@@ -3700,7 +3700,7 @@
 
       el.innerHTML =
         '<span class="sr-only">إجابة باحث: </span>' +
-        '<div class="msg-body whitespace-pre-line">' + escapeHtml(text) + '</div>' +
+        '<div class="msg-body whitespace-pre-line">' + mdBold(text) + '</div>' +
         pagesHtml +
         suggHtml +
         '<div class="pt-2 border-t border-slate-800 flex items-center justify-between">' +
@@ -3735,6 +3735,10 @@
     function clearChat() {
       const chat = document.getElementById('chatContainer');
       while (chat.children.length > 1) chat.removeChild(chat.lastChild);
+    }
+
+    function mdBold(str) {
+      return escapeHtml(str).replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
     }
 
     function escapeHtml(str) {
