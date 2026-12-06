@@ -12,6 +12,9 @@ targets:
       - path: Web
         type: folder
         buildPhase: resources
+      - path: Ocr
+        type: folder
+        buildPhase: resources
       - path: Assets.xcassets
         buildPhase: resources
     settings:

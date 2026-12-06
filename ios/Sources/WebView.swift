@@ -76,6 +76,12 @@ struct WebView: UIViewRepresentable {
             top()?.present(a, animated: true) ?? completionHandler(nil)
         }
 
+        // If iOS kills the web process (memory), reload instead of leaving a blank screen.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            LocalServer.shared.ensureRunning()
+            webView.reload()
+        }
+
         // Links that leave the app (target=_blank, other sites) open in Safari.
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {

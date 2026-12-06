@@ -98,7 +98,13 @@ final class LocalServer {
         path = path.removingPercentEncoding ?? path
         if path.hasSuffix("/") { path += "index.html" }
         if path.contains("..") { return send(c, "403 Forbidden", [:], Data()) }
-        let file = root.appendingPathComponent(String(path.dropFirst()))
+        var base = root
+        var rel = String(path.dropFirst())
+        if path.hasPrefix("/ocr/"), let ocr = Bundle.main.url(forResource: "Ocr", withExtension: nil) {
+            base = ocr
+            rel = String(path.dropFirst(5))
+        }
+        let file = base.appendingPathComponent(rel)
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
             return send(c, "404 Not Found", ["Content-Type": "text/plain"], Data("not found".utf8))
         }

@@ -2438,19 +2438,31 @@
     function withTimeout(p, ms, msg) {
       let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(msg)), ms); })]).finally(() => clearTimeout(t));
     }
-    function loadTesseractLib() {
-      if (window.Tesseract) return Promise.resolve();
+    let tessLocal = false;
+    function loadScriptOnce(src, ms, msg) {
       return withTimeout(new Promise((ok, no) => {
         const sc = document.createElement('script');
-        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        sc.onload = () => ok();
-        sc.onerror = () => no(new Error('تعذر تحميل مكتبة OCR المدمجة. تأكد من الإنترنت'));
+        sc.src = src; sc.onload = () => ok(); sc.onerror = () => { sc.remove(); no(new Error(msg)); };
         document.head.appendChild(sc);
-      }), 45000, 'انتهت مهلة تحميل مكتبة OCR المدمجة. تأكد من الإنترنت وحاول مرة ثانية');
+      }), ms, msg);
+    }
+    async function loadTesseractLib() {
+      if (window.Tesseract) return;
+      // الأول: النسخة المضمّنة داخل التطبيق (تعمل بدون إنترنت). ثم الشبكة كاحتياط.
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        try { await loadScriptOnce('/ocr/tesseract.min.js', 15000, 'local ocr missing'); tessLocal = !!window.Tesseract; } catch (_) {}
+        if (window.Tesseract) return;
+      }
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 45000, 'تعذر تحميل مكتبة OCR المدمجة. تأكد من الإنترنت');
+    }
+    function tessOptions() {
+      if (!tessLocal) return {};
+      const o = location.origin + '/ocr';
+      return { workerPath: o + '/worker.min.js', corePath: o, langPath: o, gzip: true };
     }
     async function getTessWorker() {
       if (tessWorker) return tessWorker;
-      if (!tessInit) tessInit = (async () => { await loadTesseractLib(); return await withTimeout(window.Tesseract.createWorker(['ara', 'eng'], 1, {}), 150000, 'انتهت مهلة تجهيز OCR المدمج (تحميل بيانات اللغة). تأكد من الإنترنت'); })();
+      if (!tessInit) tessInit = (async () => { await loadTesseractLib(); return await withTimeout(window.Tesseract.createWorker(['ara', 'eng'], 1, tessOptions()), 150000, 'انتهت مهلة تجهيز OCR المدمج (تحميل بيانات اللغة). تأكد من الإنترنت'); })();
       try { tessWorker = await tessInit; } finally { tessInit = null; }
       return tessWorker;
     }
@@ -2505,7 +2517,7 @@
       return m.includes('per day') || m.includes('daily') || m.includes('billing') || m.includes('insufficient') || m.includes('credits');
     }
     const keyNotified = {};
-    function notifyKeyProblem(engine, pos, total, kind, key) {
+    function notifyKeyProblem(engine, pos, total, kind, key, detail) {
       const id = engine + '|' + key + '|' + kind;
       if (keyNotified[id] && Date.now() - keyNotified[id] < 600000) return;
       keyNotified[id] = Date.now();
@@ -2513,7 +2525,7 @@
       const msg = kind === 'billing'
         ? '💳 ' + name + ': المفتاح ' + pos + (total > 1 ? ' من ' + total : '') + ' ما عنده رصيد أو اشتراك. ' + (total > 1 ? 'انتقلت للمفتاح التالي تلقائياً.' : 'اشحن الرصيد أو أضف مفتاحاً آخر.')
         : kind === 'bad'
-        ? '⚠️ ' + name + ': المفتاح ' + pos + (total > 1 ? ' من ' + total : '') + ' فيه مشكلة (غير صالح أو مرفوض). بدّله من الإعدادات.'
+        ? '⚠️ ' + name + ': المفتاح ' + pos + (total > 1 ? ' من ' + total : '') + ' فيه مشكلة (غير صالح أو مرفوض). بدّله من الإعدادات.' + (detail ? ' [' + detail + ']' : '')
         : '⏳ ' + name + ': المفتاح ' + pos + (total > 1 ? ' من ' + total : '') + ' خلصت حصته. ' + (total > 1 ? 'انتقلت للمفتاح التالي تلقائياً.' : 'أضف مفتاحاً آخر أو انتظر تجدد الحصة.');
       try {
         let box = document.getElementById('keyToasts');
@@ -2564,9 +2576,9 @@
           const quota = isQuotaError(err);
           const bad = !billing && isBadKey(err);
           if (quota || bad || billing) {
-            keyCooldown[list[i]] = Date.now() + (bad ? 3600000 : (billing ? 3 * 3600000 : (isDailyQuota(err) ? msUntilPacificMidnight() : 60000)));
+            keyCooldown[list[i]] = Date.now() + (bad ? 300000 : (billing ? 3 * 3600000 : (isDailyQuota(err) ? msUntilPacificMidnight() : 60000)));
             saveCooldowns();
-            notifyKeyProblem(engine, i + 1, list.length, bad ? 'bad' : (billing ? 'billing' : 'quota'), list[i]);
+            notifyKeyProblem(engine, i + 1, list.length, bad ? 'bad' : (billing ? 'billing' : 'quota'), list[i], bad ? (((err && err.message) || '') + '').slice(0, 140) : '');
             keyCursor[engine] = (i + 1) % list.length;
             continue; // جرّب المفتاح التالي
           }
@@ -2607,13 +2619,30 @@
           const b64 = img.includes(',') ? img.split(',')[1] : img;
           parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         });
-        const res = await fetchT('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const data = await apiJson(res);
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const callModel = async (model, withThink) => {
+          const body = { contents: [{ parts }] };
+          if (withThink) body.generationConfig = { thinkingConfig: { thinkingLevel: 'low' } };
+          const res = await fetchT('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body)
+          }, imageDataUrls.length ? 75000 : 60000);
+          const data = await apiJson(res);
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        };
+        const keyInvalid = (e) => /api key not valid|api_key_invalid|api key expired|key expired|invalid api key/i.test((e && e.message) || '');
+        let firstErr = null;
+        for (const model of ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
+          try {
+            try { return await callModel(model, model === 'gemini-3.8-flash'); }
+            catch (e1) { if (model === 'gemini-3.8-flash' && /thinking/i.test((e1 && e1.message) || '')) return await callModel(model, false); throw e1; }
+          } catch (e) {
+            if (!firstErr) firstErr = e;
+            if (keyInvalid(e)) throw e;
+            if (e && e.name === 'TypeError') throw e;
+          }
+        }
+        throw firstErr;
       }
 
       if (['openai', 'mistral', 'grok', 'deepseek', 'openrouter', 'groq'].includes(engine)) {
