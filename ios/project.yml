@@ -30,8 +30,8 @@ targets:
       properties:
         CFBundleName: Baheth
         CFBundleDisplayName: الباحث
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: ar
         NSMicrophoneUsageDescription: يُستخدم الميكروفون للبحث والإملاء الصوتي
         NSCameraUsageDescription: تُستخدم الكاميرا لتصوير صفحات الكتب
