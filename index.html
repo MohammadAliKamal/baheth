@@ -536,7 +536,6 @@
       </button>
     </div>
 
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="sp-sounds" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-sounds">
       <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
@@ -574,7 +573,6 @@
     </div>
 
     
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="sp-reader" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-reader">
       <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
@@ -622,7 +620,6 @@
     </div>
 
     
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="sp-lang" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-lang">
       <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
@@ -636,7 +633,6 @@
       </select>
     </div>
 
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="sp-contact" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-contact">
       <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
@@ -646,7 +642,6 @@
       <a id="contactTelegram" href="https://t.me/Dr_Mohammad_Kamal" target="_blank" rel="noopener" aria-label="تلجرام، يوزر @Dr_Mohammad_Kamal" class="block w-full py-3 rounded-xl bg-slate-800 border border-slate-600 font-bold text-sm text-sky-300 text-center">✈️ تلجرام: <span dir="ltr">@Dr_Mohammad_Kamal</span></a>
     </div>
 
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="sp-about" class="hidden space-y-3.5" data-spanel role="region" aria-labelledby="sph-about">
       <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
@@ -676,7 +671,6 @@
         <a href="mailto:dr.mohammad.ali.kamal@gmail.com" aria-label="البريد الإلكتروني للمطور" class="block w-full py-3 rounded-xl bg-slate-800 border border-slate-600 font-bold text-sm text-sky-300 text-center">✉️ البريد الإلكتروني: <span dir="ltr" data-i18n-nomap>dr.mohammad.ali.kamal@gmail.com</span></a>
       </div>
 
-      <button type="button" onclick="closeSettingsPanel()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs text-emerald-300">⬅️ رجوع إلى الإعدادات</button>
     </div>
 <div id="permsCard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
       <h3 class="text-[11px] font-bold text-emerald-400">🔐 أذونات التطبيق</h3>
@@ -1268,6 +1262,18 @@
       syncSwitchBtns();
       setTimeout(() => t.focus(), 50);
     }
+
+    window.__goBack = function () {
+      try {
+        const ids = ['imageViewerModal', 'translateModal', 'chatListModal'];
+        for (const id of ids) { const m = document.getElementById(id); if (m && !m.classList.contains('hidden')) { closeModal(id); return true; } }
+        if (window.__spOpen) { closeSettingsPanel(); return true; }
+        const st = document.getElementById('tab-settings');
+        if (st && !st.classList.contains('hidden')) { switchTab('chat'); return true; }
+      } catch (_) {}
+      return false;
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && window.__goBack()) e.preventDefault(); });
     setTimeout(syncSwitchBtns, 300);
     try { document.getElementById('appVersionLabel').textContent = APP_VERSION; } catch (_) {}
 

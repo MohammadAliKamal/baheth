@@ -2,6 +2,14 @@ import SwiftUI
 import WebKit
 import UIKit
 
+// VoiceOver two-finger scrub (Escape gesture) = go back inside the app.
+final class A11yWebView: WKWebView {
+    override func accessibilityPerformEscape() -> Bool {
+        evaluateJavaScript("window.__goBack ? window.__goBack() : false") { _, _ in }
+        return true
+    }
+}
+
 struct WebView: UIViewRepresentable {
     let port: UInt16
 
@@ -11,7 +19,7 @@ struct WebView: UIViewRepresentable {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
-        let wv = WKWebView(frame: .zero, configuration: cfg)
+        let wv = A11yWebView(frame: .zero, configuration: cfg)
         wv.uiDelegate = context.coordinator
         wv.navigationDelegate = context.coordinator
         wv.isOpaque = false
