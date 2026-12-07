@@ -392,9 +392,9 @@
     </div>
 
     <div id="panel-file" class="source-panel bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-2.5 shrink-0 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-300 font-bold">محرك تحويل الكتب / OCR:</span>
-        <select id="ocrEngineSelect" onchange="saveOcrEngine(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-emerald-400 font-bold focus:outline-none">
+      <div class="flex flex-col gap-1.5">
+        <label for="ocrEngineSelect" class="text-[11px] text-slate-300 font-bold">محرك تحويل الكتب والصور إلى نص:</label>
+        <select id="ocrEngineSelect" onchange="saveOcrEngine(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-emerald-400 font-bold focus:outline-none">
           <option value="auto">تلقائي: نفس محرك الدردشة (افتراضي)</option>
           <option value="gemini">Gemini Vision OCR</option>
           <option value="deepseek">DeepSeek Vision OCR (deepseek-flash)</option>
@@ -683,7 +683,7 @@
       </div>
     </div>
 
-    <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 46" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span id="appVersionLabel">46</span></p>
+    <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 49" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span id="appVersionLabel">49</span></p>
   </section>
 
   <nav class="glass border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
@@ -763,7 +763,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '46';
+    const APP_VERSION = '49';
     const APP_BUILD = 'baheth-ios-v' + APP_VERSION;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     // v36 self-heal: if the page is newer than the SW cache (stuck old service worker),
