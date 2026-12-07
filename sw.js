@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baheth-ios-v46';
+const CACHE_NAME = 'baheth-ios-v47';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
@@ -17,23 +17,6 @@ const PATCH_SCRIPT = `(function () {
   window.__bahethV15 = 1;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-
-  // 1) Move the "last answer" skip link down next to the mic
-  try {
-    document.querySelectorAll('#skipLinks .skip-link').forEach(function (b) {
-      if (b.textContent.indexOf('آخر إجابة') !== -1) b.remove();
-    });
-    var mic = $('micBtn');
-    if (mic && !document.querySelector('.skip-link[data-v15]')) {
-      var sk = document.createElement('button');
-      sk.type = 'button';
-      sk.className = 'skip-link';
-      sk.setAttribute('data-v15', '1');
-      sk.textContent = 'انتقل إلى آخر إجابة';
-      sk.addEventListener('click', function () { if (window.a11yGoto) window.a11yGoto('last'); });
-      mic.insertAdjacentElement('afterend', sk);
-    }
-  } catch (_) {}
 
   // 2) TTS voice / rate / volume settings
   var ttsVoices = [], ttsVoiceSig = '';

@@ -317,10 +317,6 @@
 <body class="h-[100dvh] flex flex-col overflow-hidden">
   <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="srAlert" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
-  <div id="skipLinks">
-    <button type="button" class="skip-link" onclick="a11yGoto('input')">انتقل إلى مربع كتابة السؤال</button>
-    <button type="button" class="skip-link" onclick="a11yGoto('nav')">انتقل إلى شريط التنقل</button>
-  </div>
 
   <header class="glass border-b border-slate-800 px-4 py-2.5 flex items-center justify-between shrink-0 z-20">
     <div class="flex items-center gap-2.5">
@@ -367,8 +363,6 @@
           <span class="text-base leading-none">🎙️</span>
           <span class="text-[9px] text-slate-300 mt-0.5">صوت</span>
         </button>
-
-        <button type="button" class="skip-link" onclick="a11yGoto('last')">انتقل إلى آخر إجابة</button>
 
         <div class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1 flex items-center min-h-[36px] self-center cursor-text" onclick="document.getElementById('userInput').focus()">
           <textarea id="userInput" aria-label="اكتب سؤالك هنا" rows="1" placeholder="اكتب سؤالك هنا..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none resize-none max-h-24 leading-snug" oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
