@@ -318,7 +318,15 @@
   <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="srAlert" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
-  <header class="glass border-b border-slate-800 px-4 py-2.5 flex items-center justify-between shrink-0 z-20">
+
+  <section id="tab-chat" class="flex-1 flex flex-col overflow-hidden" aria-label="المحادثات"><h2 class="sr-only">المحادثة</h2>
+    <div class="px-3 py-1.5 flex items-center gap-1.5 border-b border-slate-800 shrink-0 bg-slate-950/60">
+      <button type="button" onclick="newChat()" class="text-[12px] font-bold bg-emerald-600 active:bg-emerald-500 text-white px-3 py-1.5 rounded-xl">➕ دردشة جديدة</button>
+      <button type="button" onclick="openChatList()" class="text-[12px] font-bold bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1.5 rounded-xl active:scale-95">🗂 الدردشات <span id="chatCount">(0)</span></button>
+      <select id="answerModeSelect" onchange="setAnswerMode(this.value)" class="text-[11px] bg-slate-800 border border-slate-700 text-sky-300 px-2 py-1.5 rounded-xl"><option value="ai">🤖 ذكي</option><option value="local">🔎 محلي بدون مفاتيح</option></select>
+      <button type="button" onclick="deleteCurrentChat()" class="text-[12px] bg-slate-800 border border-slate-700 text-red-300 px-3 py-1.5 rounded-xl active:scale-95 mr-auto" title="حذف الدردشة الحالية" aria-label="حذف الدردشة الحالية">🗑</button>
+    </div>
+    <header class="glass border-b border-slate-800 px-3 py-1.5 flex items-center justify-between shrink-0 z-20">
     <div class="flex items-center gap-2.5">
       <div>
         <p class="text-[11px] text-emerald-400" id="headerSubtitle">جاري التهيئة...</p>
@@ -338,14 +346,6 @@
       </select>
     </div>
   </header>
-
-  <section id="tab-chat" class="flex-1 flex flex-col overflow-hidden" aria-label="المحادثات"><h2 class="sr-only">المحادثة</h2>
-    <div class="px-3 py-1.5 flex items-center gap-1.5 border-b border-slate-800 shrink-0 bg-slate-950/60">
-      <button type="button" onclick="newChat()" class="text-[12px] font-bold bg-emerald-600 active:bg-emerald-500 text-white px-3 py-1.5 rounded-xl">➕ دردشة جديدة</button>
-      <button type="button" onclick="openChatList()" class="text-[12px] font-bold bg-slate-800 border border-slate-700 text-emerald-300 px-3 py-1.5 rounded-xl active:scale-95">🗂 الدردشات <span id="chatCount">(0)</span></button>
-      <select id="answerModeSelect" onchange="setAnswerMode(this.value)" class="text-[11px] bg-slate-800 border border-slate-700 text-sky-300 px-2 py-1.5 rounded-xl"><option value="ai">🤖 ذكي</option><option value="local">🔎 محلي بدون مفاتيح</option></select>
-      <button type="button" onclick="deleteCurrentChat()" class="text-[12px] bg-slate-800 border border-slate-700 text-red-300 px-3 py-1.5 rounded-xl active:scale-95 mr-auto" title="حذف الدردشة الحالية" aria-label="حذف الدردشة الحالية">🗑</button>
-    </div>
     <main id="chatContainer" class="flex-1 overflow-y-auto smooth-scroll px-4 py-3 space-y-3.5 select-text">
       
     </main>
