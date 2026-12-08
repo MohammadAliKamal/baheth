@@ -1263,7 +1263,8 @@
         for (const id of ids) { const m = document.getElementById(id); if (m && !m.classList.contains('hidden')) { closeModal(id); return true; } }
         if (window.__spOpen) { closeSettingsPanel(); return true; }
         const st = document.getElementById('tab-settings');
-        if (st && !st.classList.contains('hidden')) { switchTab('chat'); return true; }
+        const fl = document.getElementById('tab-files');
+        if ((st && !st.classList.contains('hidden')) || (fl && !fl.classList.contains('hidden'))) return true; // each tab is independent: back never switches tabs
       } catch (_) {}
       return false;
     };
