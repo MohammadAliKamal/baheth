@@ -686,7 +686,7 @@
     <p data-i18n-skip="version" role="note" aria-label="الإصدار / Version 49" class="text-[10px] text-slate-400 text-center py-1">الإصدار / Version <span id="appVersionLabel">49</span></p>
   </section>
 
-  <nav class="glass border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
+  <nav id="appNav" class="glass border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1 shrink-0 z-20">
     <button type="button" id="nav-chat" onclick="switchTab('chat')" class="tab-btn active flex flex-col items-center justify-center py-1 text-slate-400 transition">
       <div class="tab-icon-wrap px-4 py-0.5 rounded-xl border border-transparent text-base">💬</div>
       <span class="text-[11px] font-bold mt-0.5">المحادثات</span>
@@ -1245,6 +1245,7 @@
       syncSwitchBtns();
       const h = document.getElementById('sph-' + id); if (h) setTimeout(() => h.focus(), 50);
       window.__spOpen = id;
+      syncNavA11y();
     }
     function closeSettingsPanel() {
       const id = window.__spOpen;
@@ -1253,6 +1254,7 @@
       const t = document.getElementById('settingsTitle'); t.classList.remove('hidden');
       const sec = document.getElementById('tab-settings'); sec.scrollTop = 0;
       window.__spOpen = null;
+      syncNavA11y();
       syncSwitchBtns();
       setTimeout(() => t.focus(), 50);
     }
@@ -1994,6 +1996,7 @@
       document.getElementById('saveTransSourceBtn').classList.add('hidden');
       document.getElementById('translateModal').classList.remove('hidden');
       document.getElementById('translateModal').classList.add('flex');
+      syncNavA11y();
     }
 
     function buildTranslationPlan(src) {
@@ -3631,6 +3634,7 @@
       }).join('');
       const m = document.getElementById('chatListModal');
       m.classList.remove('hidden'); m.classList.add('flex');
+      syncNavA11y();
     }
     function openChatById(id) {
       const c = chats.find(x => x.id === id);
@@ -3726,11 +3730,21 @@
       document.getElementById('imageViewerCaption').textContent = caption;
       document.getElementById('imageViewerModal').classList.remove('hidden');
       document.getElementById('imageViewerModal').classList.add('flex');
+      syncNavA11y();
+    }
+
+    function syncNavA11y() {
+      const n = document.getElementById('appNav'); if (!n) return;
+      const modalOpen = ['imageViewerModal', 'translateModal', 'chatListModal'].some(id => { const m = document.getElementById(id); return m && !m.classList.contains('hidden'); });
+      const inner = !!window.__spOpen || modalOpen;
+      if (inner) { n.setAttribute('aria-hidden', 'true'); n.setAttribute('inert', ''); }
+      else { n.removeAttribute('aria-hidden'); n.removeAttribute('inert'); }
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
       document.getElementById(id).classList.remove('flex');
+      syncNavA11y();
     }
 
     function clearChat() {
