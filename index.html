@@ -2324,7 +2324,67 @@
     let aiStatusCb = null;
     const ocrSlow = {};
     function aiStatus(t) { try { if (aiStatusCb) aiStatusCb(t); } catch (_) {} }
+
+    // موافقة المستخدم على إرسال المحتوى لمزوّد الذكاء الاصطناعي (تظهر مرة واحدة قبل أول إرسال)
+    function ensureAiConsent(engine) {
+      try { if (localStorage.getItem('baheth_ai_consent_v1')) return Promise.resolve(); } catch (_) { return Promise.resolve(); }
+      const en = (window.__uiLang || '').toLowerCase().indexOf('en') === 0;
+      return new Promise((resolve, reject) => {
+        const name = ENGINE_NAMES[engine] || engine;
+        const T = en ? {
+          title: '🔐 Permission to send content to AI',
+          body: 'Baheth will send your question and excerpts from your active books to the AI provider you chose: ' + name + '. The same applies to book pages during OCR text extraction, and to text during translation or cloud voice reading. Your keys are stored only on your device and are used solely to connect directly to the provider. Do you agree to this sending?',
+          ok: 'I agree', cancel: 'Cancel',
+          cancelMsg: '🚫 Sending cancelled. Nothing was sent to the AI provider. If you change your mind, send again and tap "I agree".'
+        } : {
+          title: '🔐 إذن إرسال المحتوى للذكاء الاصطناعي',
+          body: 'باحث بيرسل سؤالك ومقتطفات من كتبك المفعّلة إلى مزوّد الذكاء الاصطناعي المختار: ' + name + '. ونفس الشيء ينطبق على صفحات الكتاب عند استخراج النص OCR، وعلى النص عند الترجمة أو القراءة بأصوات سحابية. مفاتيحك محفوظة على جهازك فقط وتُستخدم للاتصال المباشر بالمزوّد. هل توافق على هذا الإرسال؟',
+          ok: 'أوافق', cancel: 'إلغاء',
+          cancelMsg: '🚫 أُلغي الإرسال. ما وصل أي محتوى لمزوّد الذكاء الاصطناعي. إذا غيّرت رأيك أعد الإرسال واضغط "أوافق".'
+        };
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:200000;display:flex;align-items:center;justify-content:center;padding:20px';
+        ov.setAttribute('role', 'dialog');
+        ov.setAttribute('aria-modal', 'true');
+        ov.setAttribute('aria-labelledby', 'aiConsentTitle');
+        const card = document.createElement('div');
+        card.setAttribute('data-i18n-skip', '1');
+        card.style.cssText = 'background:#0f172a;color:#fff;border:1px solid #334155;border-radius:18px;padding:20px;max-width:420px;width:100%;direction:' + (en ? 'ltr;text-align:left' : 'rtl;text-align:right');
+        const h = document.createElement('h2');
+        h.id = 'aiConsentTitle';
+        h.tabIndex = -1;
+        h.style.cssText = 'font-size:17px;font-weight:800;margin:0 0 10px;color:#6ee7b7';
+        h.textContent = T.title;
+        const p = document.createElement('p');
+        p.style.cssText = 'font-size:14px;line-height:1.9;margin:0 0 16px';
+        p.textContent = T.body;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:10px';
+        const ok = document.createElement('button');
+        ok.textContent = T.ok;
+        ok.style.cssText = 'flex:1;background:#059669;color:#fff;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer';
+        const cancel = document.createElement('button');
+        cancel.textContent = T.cancel;
+        cancel.style.cssText = 'flex:1;background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:12px;padding:12px;font-size:15px;font-weight:700;cursor:pointer';
+        const done = (accepted) => {
+          document.removeEventListener('keydown', onKey, true);
+          ov.remove();
+          if (accepted) { try { localStorage.setItem('baheth_ai_consent_v1', JSON.stringify({ at: Date.now(), engine: name })); } catch (_) {} resolve(); }
+          else { const e = new Error(T.cancelMsg); e._userCancel = true; reject(e); }
+        };
+        const onKey = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); done(false); } };
+        ok.addEventListener('click', () => done(true));
+        cancel.addEventListener('click', () => done(false));
+        document.addEventListener('keydown', onKey, true);
+        row.appendChild(ok); row.appendChild(cancel);
+        card.appendChild(h); card.appendChild(p); card.appendChild(row);
+        ov.appendChild(card);
+        document.body.appendChild(ov);
+        setTimeout(() => { try { h.focus(); } catch (_) {} }, 60);
+      });
+    }
     async function callAIWithFallback(preferredEngine, promptText, imageDataUrls = [], task = 'chat') {
+      await ensureAiConsent(preferredEngine);
       let order = [preferredEngine, ...ENGINES.filter(e => e !== preferredEngine)].filter(e => e && keys[e]);
       order = [...order.filter(e => !engineCooled(e)), ...order.filter(e => engineCooled(e))];
       if (task === 'ocr') { const nw = Date.now(); order = [...order.filter(e => !(ocrSlow[e] > nw)), ...order.filter(e => ocrSlow[e] > nw)]; }
@@ -2343,6 +2403,7 @@
           }
           errs.push({ e: eng, m: 'رد فارغ', tries: info.tries }); failed.push(eng); allQuota = false;
         } catch (err) {
+          if (err && err._userCancel) throw err;
           const m = ((err && err.message) || String(err)).slice(0, 200);
           errs.push({ e: eng, m, tries: info.tries }); failed.push(eng);
           if (/مهلة/.test(m) && task === 'ocr') ocrSlow[eng] = Date.now() + 600000;
@@ -3004,7 +3065,7 @@
         try {
           aiResult = await callAIWithFallback(chosenEngine, prompt, imagesToSend.slice(0, 3), 'chat');
         } catch (aiErr) {
-          const msg = stopErr(aiErr)
+          const msg = (aiErr && aiErr._userCancel) ? aiErr.message : stopErr(aiErr)
             ? '⏳ انتهت الحصة اليومية لمحركات الذكاء الاصطناعي (استخراج النص OCR والترجمة والدردشة تستهلك منها؛ تنزيل الكتب نفسه صار مجانياً ولا يستهلك شيئاً).\n\nالحلول:\n1. أضف مفتاح محرك آخر من تبويبة "الإعدادات" (مثل Grok أو Mistral أو ChatGPT) وسيتحول التطبيق إليه تلقائياً.\n2. أو أعد المحاولة بعد تجدد الحصة (حصة Gemini تتجدد نحو 11 صباحاً).'
             : '⚠️ تعذر الوصول لمحركات الذكاء الاصطناعي: ' + ((aiErr && aiErr.message) || aiErr) + '\nافتح الإعدادات واضغط "🔍 فحص المفاتيح" لمعرفة أي مفتاح فيه مشكلة، وتأكد من الإنترنت.';
           const fb = bm.hits.slice(0, 4);
@@ -3264,6 +3325,7 @@
       return 'خطأ من خدمة مايكروسوفت الصوتية (رمز ' + status + ').';
     }
     async function azureFetchAudio(cfg, ssml) {
+      await ensureAiConsent('azure');
       const url = 'https://' + cfg.region + '.tts.speech.microsoft.com/cognitiveservices/v1';
       let res;
       try {
@@ -3452,6 +3514,7 @@
       return URL.createObjectURL(blob);
     }
     async function geminiTtsFetchAudio(text, voice) {
+      await ensureAiConsent('gemini');
       const list = keyList('gemini');
       if (!list.length) { const er = new Error('أضف مفتاح Gemini في الإعدادات أولاً، أصوات جوجل تستخدم نفس المفتاح.'); er.fatal = true; throw er; }
       const dz = diagGemTts();
